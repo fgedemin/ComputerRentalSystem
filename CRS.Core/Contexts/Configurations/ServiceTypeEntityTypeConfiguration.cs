@@ -1,4 +1,5 @@
 ﻿using CRS.Core.Entities;
+using CRS.Core.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -15,7 +16,6 @@ internal sealed class ServiceTypeEntityTypeConfiguration : IEntityTypeConfigurat
 
         builder.Property(e => e.Description)
             .IsRequired()
-            .HasMaxLength(50)
-            .IsUnicode(false);
+            .MapToVarChar(50);
     }
 }

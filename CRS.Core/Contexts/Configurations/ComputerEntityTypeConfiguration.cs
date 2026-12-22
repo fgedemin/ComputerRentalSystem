@@ -1,4 +1,5 @@
 ﻿using CRS.Core.Entities;
+using CRS.Core.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -15,14 +16,12 @@ internal sealed class ComputerEntityTypeConfiguration : IEntityTypeConfiguration
 
         builder.Property(e => e.ComputerName)
             .IsRequired()
-            .HasMaxLength(50)
-            .IsUnicode(false);
+            .MapToVarChar(50);
 
         builder.Property(e => e.IsAvailable)
             .IsRequired();
 
         builder.Property(e => e.Remarks)
-            .HasMaxLength(50)
-            .IsUnicode(false);
+            .MapToVarChar(50);
     }
 }

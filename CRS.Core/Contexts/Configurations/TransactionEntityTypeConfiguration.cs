@@ -1,10 +1,12 @@
-﻿using CRS.Core.Entities;
+﻿using CRS.Core.Configuration;
+using CRS.Core.Entities;
+using CRS.Core.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace CRS.Core.Contexts.Configurations;
 
-internal sealed class TransactionEntityTypeConfiguration : IEntityTypeConfiguration<Transaction>
+internal sealed class TransactionEntityTypeConfiguration(CrsDatabaseProvider provider) : IEntityTypeConfiguration<Transaction>
 {
     public void Configure(EntityTypeBuilder<Transaction> builder)
     {
@@ -14,15 +16,14 @@ internal sealed class TransactionEntityTypeConfiguration : IEntityTypeConfigurat
             .HasName("PK_Transaction");
 
         builder.Property(e => e.StartTime)
-            .HasColumnType("datetime")
+            .MapToDateTime(provider)
             .IsRequired();
 
         builder.Property(e => e.EndTime)
-            .HasColumnType("datetime");
+            .MapToDateTime(provider);
 
         builder.Property(e => e.Remarks)
-            .HasMaxLength(50)
-            .IsUnicode(false);
+            .MapToVarChar(50);
 
         builder.HasOne(e => e.Computer)
             .WithMany(c => c.Transactions)

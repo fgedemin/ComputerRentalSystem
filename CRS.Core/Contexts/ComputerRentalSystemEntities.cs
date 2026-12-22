@@ -1,4 +1,5 @@
-﻿using CRS.Core.Contexts.Configurations;
+﻿using CRS.Core.Configuration;
+using CRS.Core.Contexts.Configurations;
 using CRS.Core.Entities;
 using CRS.Core.Helpers;
 using Microsoft.EntityFrameworkCore;
@@ -8,8 +9,10 @@ using System.Linq;
 
 namespace CRS.Core;
 
-public class ComputerRentalSystemEntities : DbContext
+public abstract class ComputerRentalSystemEntities : DbContext
 {
+    private readonly CrsDatabaseProvider provider;
+
     public DbSet<Computer> Computers { get; set; }
     public DbSet<Renter> Renters { get; set; }
     public DbSet<Transaction> Transactions { get; set; }
@@ -26,31 +29,18 @@ public class ComputerRentalSystemEntities : DbContext
             Remarks = c.Remarks
         });
 
-    public ComputerRentalSystemEntities()
+    protected ComputerRentalSystemEntities(DbContextOptions options, CrsDatabaseProvider provider) : base(options)
     {
-        
-    }
-
-    public ComputerRentalSystemEntities(DbContextOptions options) : base(options)
-    {
-        
-    }
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        if (optionsBuilder.IsConfigured is false)
-        {
-            optionsBuilder.UseSqlServer("Server=localhost;Database=ComputerRentalSystem;Trusted_Connection=True;TrustServerCertificate=True;");
-        }
+        this.provider = provider;
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfiguration(new ComputerEntityTypeConfiguration());
-        modelBuilder.ApplyConfiguration(new RenterEntityTypeConfiguration());
         modelBuilder.ApplyConfiguration(new ServiceTypeEntityTypeConfiguration());
-        modelBuilder.ApplyConfiguration(new TransactionEntityTypeConfiguration());
-        modelBuilder.ApplyConfiguration(new ServiceEntityTypeConfiguration());
+        modelBuilder.ApplyConfiguration(new RenterEntityTypeConfiguration(provider));
+        modelBuilder.ApplyConfiguration(new TransactionEntityTypeConfiguration(provider));
+        modelBuilder.ApplyConfiguration(new ServiceEntityTypeConfiguration(provider));
     }
 
     public override int SaveChanges()

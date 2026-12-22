@@ -1,10 +1,12 @@
-﻿using CRS.Core.Entities;
+﻿using CRS.Core.Configuration;
+using CRS.Core.Entities;
+using CRS.Core.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace CRS.Core.Contexts.Configurations;
 
-internal sealed class ServiceEntityTypeConfiguration : IEntityTypeConfiguration<Service>
+internal sealed class ServiceEntityTypeConfiguration(CrsDatabaseProvider provider) : IEntityTypeConfiguration<Service>
 {
     public void Configure(EntityTypeBuilder<Service> builder)
     {
@@ -14,15 +16,15 @@ internal sealed class ServiceEntityTypeConfiguration : IEntityTypeConfiguration<
             .HasName("PK_Service");
 
         builder.Property(e => e.ServiceDate)
-            .HasColumnType("datetime")
-            .HasDefaultValueSql("getdate()")
+            .MapToDateTime(provider)
+            .HasDefaultValueSql(provider is CrsDatabaseProvider.SQLite ? "CURRENT_TIMESTAMP" : "getdate()")
             .IsRequired();
 
         builder.Property(e => e.PageCount)
             .IsRequired();
 
         builder.Property(e => e.CostPerPage)
-            .HasColumnType("decimal(4, 2)")
+            .MapToDecimal(provider, 4, 2)
             .IsRequired();
 
         builder.HasOne(e => e.ServiceType)
